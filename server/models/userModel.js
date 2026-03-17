@@ -2,12 +2,7 @@ import mongoose from "mongoose";
 
 const userSchema = new mongoose.Schema(
   {
-    name: {
-      type: String,
-      required: true,
-      trim: true,
-    },
-
+    name: { type: String, required: true, trim: true },
     email: {
       type: String,
       required: true,
@@ -15,29 +10,36 @@ const userSchema = new mongoose.Schema(
       lowercase: true,
       trim: true,
     },
+    password: { type: String, required: true, select: false },
 
-    password: {
+    //  Add this field for distributed user IDs
+    userId: {
       type: String,
-      required: true,
-      select: false,
+      unique: true,
     },
 
     role: {
       type: String,
-      enum: ["user", "admin", "superadmin"],
-      default: "user",
+      enum: ["citizen", "company", "citystaff", "admin", "superadmin"],
+      default: "citizen",
     },
 
-    resetPasswordToken: {
-      type: String,
+    company: {
+      companyName: { type: String },
+      registrationNumber: { type: String },
+      address: { type: String },
+      contactNumber: { type: String },
     },
-    resetPasswordExpires: {
-      type: Date,
-    },
+
+    resetPasswordToken: { type: String },
+    resetPasswordExpires: { type: Date },
+    loginAttempts: { type: Number, default: 0 },
+    isLocked: { type: Boolean, default: false },
+
+    createdBy: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
   },
   { timestamps: true }
 );
 
 const User = mongoose.model("User", userSchema);
-
 export default User;
